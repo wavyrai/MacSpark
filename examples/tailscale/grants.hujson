@@ -1,0 +1,30 @@
+{
+  // Replace this identity with the real operator group before applying.
+  "groups": {
+    "group:macspark-operators": ["operator@example.com"],
+  },
+
+  // Tag ownership and device tagging are administrative changes. Review the
+  // effect of converting a user-owned device to a tagged device.
+  "tagOwners": {
+    "tag:dgx-spark": ["group:macspark-operators"],
+  },
+
+  "grants": [
+    {
+      "src": ["group:macspark-operators"],
+      "dst": ["tag:dgx-spark"],
+      // SSH and an authenticated gateway only. Add direct runtime, SMB, or VNC
+      // ports individually when those services are intentionally enabled.
+      "ip": ["tcp:22", "tcp:4000"],
+    },
+  ],
+
+  "tests": [
+    {
+      "src": "operator@example.com",
+      "accept": ["tag:dgx-spark:22", "tag:dgx-spark:4000"],
+      "deny": ["tag:dgx-spark:80"],
+    },
+  ],
+}

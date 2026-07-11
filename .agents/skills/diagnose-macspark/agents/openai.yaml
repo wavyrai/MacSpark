@@ -1,0 +1,4 @@
+interface:
+  display_name: "Diagnose MacSpark"
+  short_description: "Diagnose Mac and DGX Spark service failures"
+  default_prompt: "Use $diagnose-macspark to diagnose this Mac-to-DGX Spark problem from read-only evidence."

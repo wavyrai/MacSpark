@@ -1,0 +1,61 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  repository:
+    name: Repository (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Install pinned validation parsers
+        run: |
+          python3 -m venv "$RUNNER_TEMP/validation-venv"
+          "$RUNNER_TEMP/validation-venv/bin/python" -m pip install --disable-pip-version-check -r requirements-validation.txt
+
+      - name: Validate repository and examples
+        run: |
+          python3 -m py_compile scripts/validate_repo.py scripts/validate_structured.py
+          python3 scripts/validate_repo.py
+          "$RUNNER_TEMP/validation-venv/bin/python" scripts/validate_structured.py
+          ssh -G -F examples/ssh/config dgx-spark >/dev/null
+          git diff --check
+
+      - name: Install Linux validation tools
+        if: runner.os == 'Linux'
+        env:
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          bin_dir="$RUNNER_TEMP/actionlint-bin"
+          curl -fsSL --retry 3 \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
+            -o "$archive"
+          printf '%s  %s\n' "$ACTIONLINT_SHA256" "$archive" | sha256sum -c -
+          mkdir -p "$bin_dir"
+          tar -xzf "$archive" -C "$bin_dir" actionlint
+          printf '%s\n' "$bin_dir" >> "$GITHUB_PATH"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends samba-common-bin
+
+      - name: Validate workflow and Samba example
+        if: runner.os == 'Linux'
+        run: |
+          actionlint .github/workflows/*.yml
+          testparm -s examples/samba/macspark.conf >/dev/null

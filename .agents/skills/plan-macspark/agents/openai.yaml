@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plan MacSpark"
+  short_description: "Plan a secure Mac-to-DGX Spark setup"
+  default_prompt: "Use $plan-macspark to assess my Mac and DGX Spark and produce a safe, phased setup plan."

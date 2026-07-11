@@ -1,0 +1,17 @@
+# Version-sensitive reference configuration. Validate against the selected
+# LiteLLM release before use. Credentials belong in a protected environment file.
+# Scoped client keys additionally require LiteLLM's PostgreSQL-backed key
+# management; never distribute LITELLM_MASTER_KEY to inference clients.
+model_list:
+  - model_name: "local/*"
+    litellm_params:
+      model: "openai/*"
+      api_base: "http://127.0.0.1:8000/v1"
+      api_key: "os.environ/LOCAL_RUNTIME_API_KEY"
+
+general_settings:
+  master_key: "os.environ/LITELLM_MASTER_KEY"
+
+litellm_settings:
+  drop_params: true
+  num_retries: 2

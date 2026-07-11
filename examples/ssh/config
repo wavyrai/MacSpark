@@ -1,0 +1,10 @@
+# Merge this host block into ~/.ssh/config and replace the example values.
+Host dgx-spark
+  HostName dgx-spark.example.com
+  User dgxuser
+  IdentityFile ~/.ssh/id_ed25519_dgx
+  IdentitiesOnly yes
+  StrictHostKeyChecking yes
+  UpdateHostKeys yes
+  ServerAliveInterval 30
+  ServerAliveCountMax 3

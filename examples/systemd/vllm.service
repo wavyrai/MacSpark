@@ -1,0 +1,18 @@
+# Example systemd user unit. The operator-owned launcher must stay in the
+# foreground, validate its inputs, and use an image reviewed for the DGX.
+[Unit]
+Description=Private vLLM model server
+
+[Service]
+Type=simple
+UMask=0077
+EnvironmentFile=%h/.config/macspark/vllm.env
+ExecStart=%h/.local/bin/run-vllm-foreground
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=120
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
